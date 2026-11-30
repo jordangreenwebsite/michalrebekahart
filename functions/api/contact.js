@@ -44,6 +44,33 @@ export async function onRequestPost({ request, env, context, waitUntil }) {
       message.length < 15 || message.length > 5000) {
     return json({ok:false,message:'Please add your name, a valid email address and a message of at least 15 characters.'},422);
   }
+  // Activate central delivery only after the shared secret is configured.
+  // When active, the form must pass the exact hostname and action check;
+  // legacy direct Resend delivery cannot bypass it.
+  if(env.TURNSTILE_SECRET_KEY){
+    const token=field(form,'cf-turnstile-response',2048);
+    if(!token)return json({ok:false,message:'Please complete the security check.'},400);
+    const hostname=new URL(request.url).hostname;
+    if(!['michalrebekahart.com','www.michalrebekahart.com'].includes(hostname))return json({ok:false,message:'Invalid hostname.'},403);
+    try{
+      const body=new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token});
+      const ip=request.headers.get('cf-connecting-ip');if(ip)body.set('remoteip',ip);
+      const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body,signal:AbortSignal.timeout(8000)});
+      const v=await verify.json();
+      if(!verify.ok||v.success!==true||v.hostname!==hostname||v.action!=='art-contact')return json({ok:false,message:'Security check failed. Please try again.'},400);
+    }catch{return json({ok:false,message:'Security check temporarily unavailable. Please email me directly.'},503);}
+    const portalToken=String(env.PORTAL_INGEST_TOKEN||'').trim();
+    if(!/^[a-f0-9]{64}$/.test(portalToken))return json({ok:false,message:'Online enquiries temporarily unavailable. Please email me directly.'},503);
+    try{
+      const response=await fetch('https://portal.prunusmedia.com/api/ingest/owned-lead',{
+        method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+portalToken},
+        body:JSON.stringify({external_id:'art:'+crypto.randomUUID(),name,email,phone:'',postcode:'',service:categories[safeCategory],message,source_page:'/contact/'}),
+        signal:AbortSignal.timeout(12000)
+      });
+      if(!response.ok)throw Error('portal');
+      return json({ok:true,message:'Thank you. Your enquiry has been received. I will reply by email.'});
+    }catch{return json({ok:false,message:'The message could not be saved. Please email me directly.'},502);}
+  }
   // Preserve the existing Cloudflare sender configuration, but never accept
   // recipient overrides from stale CONTACT_TO_EMAIL / QUOTE_TO_EMAIL variables.
   const from = String(env.CONTACT_FROM_EMAIL || env.QUOTE_FROM_EMAIL || '').trim();

@@ -73,6 +73,7 @@ const contactForm = `<form id="rebekah-contact-form" class="art-native-form mra-
       <label for="art-website">Leave this field empty</label>
       <input id="art-website" name="website" tabindex="-1" autocomplete="off">
     </div>
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGZd2MxUcOj4XJWv" data-action="art-contact" data-appearance="interaction-only"></div>
     <div class="mra-contact-actions">
       <button type="submit" class="art-native-submit"><span>Send my enquiry</span></button>
       <p class="art-form-small">Your details are used only to reply to your enquiry. <a href="/privacy-policy/">Privacy policy</a></p>
@@ -80,6 +81,7 @@ const contactForm = `<form id="rebekah-contact-form" class="art-native-form mra-
     <p class="art-form-status" id="art-form-status" role="status" aria-live="polite"></p>
   </div>
 </form>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
   (function () {
     const form=document.getElementById('rebekah-contact-form');
@@ -91,6 +93,7 @@ const contactForm = `<form id="rebekah-contact-form" class="art-native-form mra-
     form.addEventListener('submit',async function(e) {
       e.preventDefault();
       if(button.disabled)return;
+      if(!new FormData(form).get('cf-turnstile-response')){status.textContent='Please complete the security check or email me directly.';return;}
       button.disabled=true;
       button.classList.add('mra-sending');
       buttonLabel.textContent='Sending...';
@@ -116,6 +119,7 @@ const contactForm = `<form id="rebekah-contact-form" class="art-native-form mra-
       }catch{
         status.textContent='The form could not connect. Please email me directly using the address shown here.';
       }finally{
+        if(window.turnstile)try{window.turnstile.reset();}catch{}
         button.disabled=false;
         button.classList.remove('mra-sending');
         buttonLabel.textContent=originalLabel;

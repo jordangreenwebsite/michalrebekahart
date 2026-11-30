@@ -124,6 +124,13 @@ try {
     await page.locator('#art-email').fill('visitor@example.com');
     await page.locator('#art-category').selectOption('personalised_painting');
     await page.locator('#art-message').fill('Could you tell me about a personalised family painting?');
+    assert.equal(await page.locator('#rebekah-contact-form .cf-turnstile').getAttribute('data-action'),'art-contact');
+    // Local browser QA mocks the application endpoint; the real server-side
+    // challenge acceptance/rejection is covered by contact.test.mjs.
+    await page.locator('#rebekah-contact-form').evaluate(form=>{
+      form.querySelectorAll('[name="cf-turnstile-response"]').forEach(el=>el.remove());
+      const field=document.createElement('input');field.type='hidden';field.name='cf-turnstile-response';field.value='local-browser-qa-only';form.append(field);
+    });
     await page.locator('#rebekah-contact-form button[type=submit]').click();
     await page.locator('#art-form-status[data-sent=true]').waitFor({timeout:7000});
     assert.ok((await page.locator('#art-form-status').innerText()).includes('Thank you'),'Clearly confirms success');
