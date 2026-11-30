@@ -167,3 +167,23 @@ test('standard portal outage preserves email success',async()=>{
     assert.equal(response.status,200);
   }finally{globalThis.fetch=prior;}
 });
+
+test('configured Turnstile requires matching hostname/action and delivers only through the central portal',async()=>{
+  const prior=globalThis.fetch;const calls=[];
+  try{
+    const env={TURNSTILE_SECRET_KEY:'private-test',PORTAL_INGEST_TOKEN:'a'.repeat(64)};
+    globalThis.fetch=async(url,options)=>{
+      calls.push({url,options});
+      if(url.includes('siteverify'))return {ok:true,json:async()=>({success:true,hostname:'www.michalrebekahart.com',action:options.body.get('response')==='valid'?'art-contact':'wrong'})};
+      return {ok:true};
+    };
+    assert.equal((await onRequestPost({request:makeForm(good),env})).status,400);
+    assert.equal(calls.length,0);
+    assert.equal((await onRequestPost({request:makeForm({...good,'cf-turnstile-response':'wrong'}),env})).status,400);
+    assert.equal(calls.length,1);
+    assert.equal((await onRequestPost({request:makeForm({...good,'cf-turnstile-response':'valid'}),env})).status,200);
+    assert.equal(calls.length,3);assert.equal(calls[2].url,'https://portal.prunusmedia.com/api/ingest/owned-lead');
+    assert.equal(JSON.parse(calls[2].options.body).email,good.email);
+    assert.ok(!calls.some(c=>c.url.includes('api.resend.com')));
+  }finally{globalThis.fetch=prior;}
+});
