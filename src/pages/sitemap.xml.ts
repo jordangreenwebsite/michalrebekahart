@@ -1,6 +1,6 @@
 import { entries } from '../data/discovery.mjs';
 const site = 'https://www.michalrebekahart.com';
-const stable = ['', 'our-story', 'journal', 'commissions', 'contact', 'privacy-policy', 'journal/choosing-between-watercolour-and-oil-paintings', 'journal/what-to-think-about-before-commissioning-a-personal-painting', 'journal/how-to-display-original-artwork-in-a-small-room', 'journal/how-to-care-for-a-watercolour-painting', 'artwork-and-commissions', 'artwork-guide', 'art-for-businesses'];
+const stable = ['', 'our-story', 'journal', 'commissions', 'contact', 'privacy-policy', 'journal/choosing-between-watercolour-and-oil-paintings', 'journal/what-to-think-about-before-commissioning-a-personal-painting', 'journal/how-to-display-original-artwork-in-a-small-room', 'journal/how-to-care-for-a-watercolour-painting', 'journal/how-to-choose-a-frame-for-an-original-painting', 'journal/what-makes-original-art-a-meaningful-gift', 'artwork-and-commissions', 'artwork-guide', 'art-for-businesses'];
 export const GET = () => {
   const urls = [...new Set([...stable, ...entries.map(entry => entry.slug)])];
   const body = '<?xml version="1.0" encoding="UTF-8"?>\n'
