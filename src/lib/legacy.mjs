@@ -222,6 +222,7 @@ export function legacyHtml(route) {
 
   html = html.replace('</head>', '<link rel="stylesheet" href="/art-experience.css"><script defer src="/art-experience.js"></script></head>');
   html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, renderSiteHeader(route));
+  html = html.replace('</head>', '<script defer src="/analytics-consent.js"></script></head>');
   const studioSchema = {
     '@context':'https://schema.org', '@type':'ProfessionalService',
     '@id':ROOT + '/#studio', name:'Michal Rebekah Art', url:ROOT + '/',
@@ -243,6 +244,12 @@ export function legacyHtml(route) {
       /<p data-start="1069"[\s\S]*?<hr data-start="1414"[^>]*>/,
       '<p>When you submit an enquiry, the information you provide (your name, email address, enquiry type and message) is sent securely through the website and delivered to us by Resend. Where our Prunus Media lead-management integration is enabled, the same enquiry is also recorded securely in our internal business system so that we can respond and manage the enquiry. We use this information for the enquiry and any related correspondence, not unrelated marketing.</p><p>You can also contact us by email or WhatsApp using the details on the contact page.</p><hr>'
     );
+  }
+  if (route === '/privacy-policy/') {
+    html = html.replace('Basic website usage data (such as pages visited)', 'Optional website analytics data (only if you consent)');
+    html = html.replace(/<p data-start="1593"[\s\S]*?<hr data-start="1762"[^>]*>/,
+      '<p>We use Google Analytics 4 only if you choose Accept analytics. It uses cookies (including _ga and _ga_LFZ3VGPBQ4) to help understand page views and visits. We do not use it for advertising, and it does not receive your contact form information. Page URLs are sent without query strings or fragments. Google processes the analytics information on our behalf; it may be processed outside the UK. Learn more about <a href="https://policies.google.com/privacy">Google’s privacy practices</a>.</p><p>Your choice is remembered on this device for up to 180 days. You can decline analytics without losing access to the website, or withdraw your choice and remove the analytics cookies at any time using <button type="button" data-mra-cookie-settings>Cookie settings</button>. Your choice is the legal basis for optional analytics.</p><hr>');
+    html = html.replace('[your email address]', '<a href="mailto:michalrebekahart@hotmail.com">michalrebekahart@hotmail.com</a>');
   }
   // A valid alt attribute is required on every image, with empty alt reserved for decoration.
   html = html.replace(/<img\b[^>]*>/gi, (tag) => {
@@ -317,6 +324,6 @@ export function legacyHtml(route) {
     html = html.replace(/<form id="contact-form118"[\s\S]*?<\/form>/i, contactForm);
   }
   html = html.replace('</footer>',
-    '<div class="art-discover-footer"><a href="/artwork-and-commissions/">Explore original artwork &amp; commission ideas</a> &nbsp; | &nbsp; <a href="/artwork-guide/">Artwork descriptions</a><a class="art-portal-signin" href="https://portal.prunusmedia.com/">Sign in</a></div></footer>');
+    '<div class="art-discover-footer"><a href="/artwork-and-commissions/">Explore original artwork &amp; commission ideas</a> &nbsp; | &nbsp; <a href="/artwork-guide/">Artwork descriptions</a><a class="art-portal-signin" href="https://portal.prunusmedia.com/">Sign in</a><button type="button" data-mra-cookie-settings>Cookie settings</button></div></footer>');
   return html;
 }
